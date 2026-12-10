@@ -99,6 +99,9 @@ if ($request['status'] === 'completed') {
 // Before anyone has signed
 $esigner->signatureRequests->cancel($id, ['reason' => 'Wrong version']);
 
+// Once the signed PDF is stored in your own system, delete ours
+$esigner->signatureRequests->delete($id);
+
 // More time for the signers: move the deadline later, up to 90 days from now.
 // `expires_at` on the request is the new deadline; the signing links stay the same.
 $esigner->signatureRequests->extendDeadline($id, ['days' => 30]);

@@ -29,6 +29,7 @@ const server = createServer(async (req, res) => {
   if (u.pathname === "/v1/signature_requests/req_1/cancel") return send(200, { already_cancelled: false, signature_request: { id: "req_1" } });
   if (u.pathname === "/v1/signature_requests/req_1/signed_documents") return send(200, { data: [{ position: 0 }], download_expires_at: null });
   if (u.pathname === "/v1/signature_requests/req_1/signed_documents/0") return send(200, "%PDF-signed", "application/pdf");
+  if (u.pathname === "/v1/signature_requests/req_1" && req.method === "DELETE") return send(200, { id: "req_1", deleted: true, already_deleted: false, files_deleted_at: "2026-12-10T12:00:00.000Z" });
   if (u.pathname === "/v1/signature_requests/req_1") return send(200, { id: "req_1" });
   if (u.pathname === "/v1/balance") return send(200, { balance_ore: 12000 });
   if (u.pathname === "/v1/balance/transactions") {
@@ -76,6 +77,10 @@ assert.equal(out.withFiles, "req_4");
 assert.deepEqual(out.error, [404, "not_found", "check the id"]);
 assert.equal(out.cancel, false);
 assert.equal(JSON.parse(seen.find((s) => s.url.endsWith("/cancel")).body).reason, "test");
+const deleted = seen.find((s) => s.method === "DELETE");
+assert.equal(deleted.url, "/v1/signature_requests/req_1");
+assert.equal(deleted.headers["idempotency-key"], undefined);
+assert.equal(out.deleted, "2026-12-10T12:00:00.000Z");
 assert.equal(out.deadline, false);
 const deadlines = seen.filter((s) => s.url.endsWith("/deadline")).map((s) => JSON.parse(s.body));
 assert.deepEqual(deadlines, [{ days: 30 }, { expires_at: "2026-12-31T16:00:00+00:00" }]);

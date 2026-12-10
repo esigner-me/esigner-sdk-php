@@ -69,6 +69,19 @@ final class SignatureRequestService
     }
 
     /**
+     * Permanently delete a finished request's PDFs from esigner, once you have stored your own copy.
+     * The request itself stays readable, with `files_deleted_at` set. An open request is refused
+     * (409 `active_signing`): cancel it first. Calling it again returns `already_deleted: true`.
+     *
+     * @param array{timeout?: int} $opts
+     * @return array{id: string, deleted: bool, already_deleted: bool, files_deleted_at: string}
+     */
+    public function delete(string $id, array $opts = []): array
+    {
+        return $this->http->request('DELETE', '/signature_requests/' . rawurlencode($id), opts: $opts);
+    }
+
+    /**
      * Pause a request so nobody can sign or download it, without cancelling it.
      *
      * @param array{reason?: string} $params
